@@ -1,4 +1,4 @@
-# Step 00 — Readiness Notes
+# Step 00 — Readiness Check Notes
 
 ## 1. Tool Versions
 
@@ -11,6 +11,7 @@
 
 - PowerShell environment variable test: PASS
 - New terminal environment isolation: PASS
+- Terminal commands executed successfully.
 
 ## 3. HTTP and APIs
 
@@ -22,31 +23,44 @@
 ## 4. Git and GitHub
 
 - GitHub Desktop installed and configured.
-- Local repository opened in VS Code.
+- Local learn-mcp repository opened successfully in VS Code.
+- GitHub fork configured as origin.
+- Panaversity original repository configured as upstream.
+- Git status and remote URLs verified.
+- Changes committed and pushed to personal GitHub fork.
 
 ## 5. Security
 
 - Reviewed .gitignore.
 - .dev.vars and .env files are ignored.
 - Secrets will not be committed to GitHub.
+- Production secrets will be managed using Cloudflare Wrangler secrets.
 
 ## 6. TypeScript
 
-- Reviewed types, functions, validation and async/await.
+- Reviewed TypeScript types and functions.
+- Understood input validation.
+- Reviewed async/await and fetch.
+- Understood API error handling.
 
-## 7. SQL
+## 7. SQL Basics
 
-- Reviewed SELECT, JOIN, WHERE, SUM and GROUP BY.
+- Reviewed SELECT statements.
+- Understood WHERE conditions.
+- Practiced JOIN operations.
+- Understood SUM and GROUP BY.
+- Reviewed primary and foreign keys.
 
-## 8. Claude
+## 8. Claude Setup
 
-- Claude Project created.
+- Claude Project created successfully.
 - Project instructions configured.
-- Local learn-mcp folder opened successfully in VS Code.
-- GitHub fork repository connected and accessible.
-- &#x20;Claude Project instructions configured.
+- Local learn-mcp folder connected successfully.
+- Required bootcamp skills configured.
+- Claude ready to assist with the bootcamp.
 
-## Remaining Work
+## Final Status
 
-- Verify all seven official readiness checks.
-- Verify required Claude skills.
+Step 00 readiness setup completed.
+
+Ready to proceed to Step 01 — Hello World: Remote MCP Server.
