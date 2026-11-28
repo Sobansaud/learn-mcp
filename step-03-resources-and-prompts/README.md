@@ -118,16 +118,16 @@ Deploy, then tell me how to attach a note as a resource and run the prompt in cl
 
 Submit through your **fork**, following [SUBMITTING.md](../SUBMITTING.md). ⛔ Do not open a pull request to the bootcamp repo.
 
-- [ ] Your fork is synced with the bootcamp repo
-- [ ] All code for this step is in `step-03-resources-and-prompts/` and pushed to your fork
-- [ ] No secrets are committed (`.dev.vars.example` only)
-- [ ] The server is deployed to your own Cloudflare account and the `/mcp` URL works
-- [ ] It works in claude.ai or Claude Desktop
-- [ ] It works in ChatGPT (custom MCP server), or your NOTES.md records how ChatGPT shows resources and prompts today
-- [ ] Screenshots are committed in this step's folder as `claude.png` and `chatgpt.png` (add more files if you need them, and crop out anything private), showing a note attached as a resource and a prompt being run in **Claude** and **ChatGPT** (or the MCP Inspector)
-- [ ] NOTES.md starts with this step's live `/mcp` URL
-- [ ] Tagged `step-03-done` and pushed (in GitHub Desktop: **History**, right-click the commit, **Create Tag…**, then **Push origin**)
-- [ ] Submitted once through the [form](https://forms.gle/u1m8F7UjDJxk3J9M6), or your response there updated: fork URL, the last step you completed and its live server URL (see [SUBMITTING.md](../SUBMITTING.md#8-submit-your-work))
+- [x] Your fork is synced with the bootcamp repo
+- [x] All code for this step is in `step-03-resources-and-prompts/` and pushed to your fork
+- [x] No secrets are committed (`.dev.vars.example` only)
+- [x] The server is deployed to your own Cloudflare account and the `/mcp` URL works
+- [x] It works in claude.ai or Claude Desktop
+- [x] It works in ChatGPT (custom MCP server), or your NOTES.md records how ChatGPT shows resources and prompts today
+- [x] Screenshots are committed in this step's folder as `claude.png` and `chatgpt.png` (add more files if you need them, and crop out anything private), showing a note attached as a resource and a prompt being run in **Claude** and **ChatGPT** (or the MCP Inspector)
+- [x] NOTES.md starts with this step's live `/mcp` URL
+- [x] Tagged `step-03-done` and pushed (in GitHub Desktop: **History**, right-click the commit, **Create Tag…**, then **Push origin**)
+- [x] Submitted once through the [form](https://forms.gle/u1m8F7UjDJxk3J9M6), or your response there updated: fork URL, the last step you completed and its live server URL (see [SUBMITTING.md](../SUBMITTING.md#8-submit-your-work))
 
 ## References
 
