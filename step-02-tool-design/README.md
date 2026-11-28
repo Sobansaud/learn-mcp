@@ -145,4 +145,31 @@ Submit through your **fork**, following [SUBMITTING.md](../SUBMITTING.md). ⛔ D
 
 ---
 
-← [Step 01: Hello World: A Minimal Remote MCP Server on Cloudflare](../step-01-hello-world/) · [Roadmap](../README.md#roadmap) · [Step 03: Resources and Prompts: The Other Two MCP Primitives](../step-03-resources-and-prompts/) →
+← [Step 01: Hello World: A Minimal Remote MCP Server on Cloudfl
+We are starting Step 03: Resources and Prompts.
+
+Copy my completed Step 02 project into step-03-resources-and-prompts/ so I can build on it.
+
+Copy only the source and configuration files.
+
+Skip:
+- README.md (preserve the existing Step 03 README unchanged)
+- NOTES.md
+- node_modules/
+- .wrangler/
+- dist/
+- .dev.vars
+
+Requirements:
+1. Rename the Worker to learn-mcp-step-03 in wrangler.jsonc.
+2. Preserve the existing NOTES KV binding and its actual namespace ID from Step 02. Do not invent a new ID.
+3. Do not modify Step 01 or Step 02.
+4. Run npm install.
+5. Run npm run typecheck.
+6. Run npm test.
+
+Do not implement resources or prompts yet.
+Do not deploy, commit, or push.
+
+Report all copied files and test results.
+are](../step-01-hello-world/) · [Roadmap](../README.md#roadmap) · [Step 03: Resources and Prompts: The Other Two MCP Primitives](../step-03-resources-and-prompts/) →
