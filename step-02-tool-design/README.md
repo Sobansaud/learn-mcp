@@ -172,4 +172,4 @@ Do not implement resources or prompts yet.
 Do not deploy, commit, or push.
 
 Report all copied files and test results.
-are](../step-01-hello-world/) · [Roadmap](../README.md#roadmap) · [Step 03: Resources and Prompts: The Other Two MCP Primitives](../step-03-resources-and-prompts/) →
+are](../step-01-hello-world/) · [Roadmap](../README.md#roadmap) · [Step 03: Resources and Prompts: The Other Two MCP Primitives](../step-03-resources-and-prompts/) 
