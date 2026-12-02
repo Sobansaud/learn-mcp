@@ -137,4 +137,4 @@ Submit through your **fork**, following [SUBMITTING.md](../SUBMITTING.md). ⛔ D
 
 ---
 
-← [Step 02: Designing Good Tools](../step-02-tool-design/) · [Roadmap](../README.md#roadmap) · [Step 04: Adding Authorization with Better Auth and D1](../step-04-auth/) →
+← [Step 02: Designing Good Tools](../step-02-tool-design/) · [Roadmap](../README.md#roadmap) · [Step 04: Adding Authorization with Better Auth and D1](../step-04-auth/) 
