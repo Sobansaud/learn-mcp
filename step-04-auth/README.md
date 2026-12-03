@@ -27,6 +27,7 @@ This bootcamp is the hands-on companion to [The AI Agent Factory](https://agentf
 - [Better Auth: OAuth provider plugin](https://better-auth.com/docs/plugins/oauth-provider). Turning Better Auth into the OAuth server clients sign in to.
 - [Better Auth: SSO plugin](https://better-auth.com/docs/plugins/sso). Signing people in with their company's identity provider over OIDC or SAML.
 - [Better Auth: organization plugin](https://better-auth.com/docs/plugins/organization). Companies, members and roles, so every user belongs to a tenant.
+- [Better Auth: CLI](https://better-auth.com/docs/concepts/cli). For this Worker, use Better Auth's D1 migration helper at runtime; do not apply a Drizzle-generated schema to the built-in D1 adapter.
 - [Cloudflare D1: Wrangler commands](https://developers.cloudflare.com/workers/wrangler/commands/d1/). Creating the auth database and running migrations.
 - [Cloudflare Workers: secrets](https://developers.cloudflare.com/workers/configuration/secrets/). Storing auth secrets outside your code.
 
@@ -106,7 +107,7 @@ Read the build-mcp-server skill's auth reference. Then plan how to add OAuth to 
 **3. Create the D1 database.**
 
 ```text
-Tell me the Wrangler commands to create a D1 database for auth, then add the binding to the wrangler config and generate Better Auth's schema migrations for D1.
+Check whether the D1 database already exists before suggesting any create command. Add or verify its binding without replacing an existing database ID. Use Better Auth's built-in D1 adapter and its programmatic migration helper (`getMigrations(auth.options).runMigrations()`) inside this Worker, exposed only through a POST endpoint protected by MIGRATION_SECRET. Do not generate or apply a Drizzle schema: Drizzle column naming does not match the built-in D1 adapter and can make OAuth requests fail.
 ```
 
 **4. Configure Better Auth.**
@@ -126,6 +127,8 @@ Require a valid token on /mcp, return the correct unauthorized response with dis
 ```text
 Change the notes tools so each user only sees and changes their own notes, by prefixing every Workers KV key with the company and user ID (org:<orgId>:user:<userId>:note:<noteId>) and listing only that prefix. Add an admin-only list_company_members tool that returns a clear 403-style error for members. Add quick tests that one user can't read another user's note and that a member can't call the admin tool.
 ```
+
+Apply this rule to the step 3 resources and prompt too: `resources/list`, `resources/read` and `summarize_notes` must only discover or use notes from the signed-in user's tenant and user prefix.
 
 **7. Deploy and sign in from each client.**
 
@@ -163,6 +166,13 @@ Submit through your **fork**, following [SUBMITTING.md](../SUBMITTING.md). ⛔ D
 - [ ] Project defence recorded (up to five minutes: it works, one tool end to end, one tenant-isolation decision, one change you made; see [SUBMITTING.md](../SUBMITTING.md#10-defend-your-project)) and its link added to this step's NOTES.md
 - [ ] Screenshots are committed in this step's folder as `claude.png` and `chatgpt.png` (add more files if you need them, and crop out anything private), showing signing in and using your own notes in **Claude** and **ChatGPT**
 - [ ] NOTES.md starts with this step's live `/mcp` URL
+- [ ] Unauthorized `/mcp` requests return a 401 challenge with protected-resource metadata
+- [ ] A first sign-in creates a personal company and an `admin` membership
+- [ ] D1 migrations run cleanly and repeat without duplicate tables
+- [ ] One user cannot read or delete another user's note
+- [ ] A member gets a clear forbidden result from `list_company_members`
+- [ ] An admin can list only members of their own company
+- [ ] Notes resources and the `summarize_notes` prompt are user-and-company scoped
 - [ ] Tagged `step-04-done` and pushed (in GitHub Desktop: **History**, right-click the commit, **Create Tag…**, then **Push origin**)
 - [ ] Submitted once through the [form](https://forms.gle/u1m8F7UjDJxk3J9M6), or your response there updated: fork URL, the last step you completed and its live server URL (see [SUBMITTING.md](../SUBMITTING.md#8-submit-your-work))
 
