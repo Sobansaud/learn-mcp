@@ -1,0 +1,33 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "learn-mcp-step-07",
+	"main": "src/index.ts",
+	"compatibility_date": "2026-12-03",
+	"workers_dev": true,
+	"vars": {
+		"BETTER_AUTH_URL": "https://learn-mcp-step-07.soban-stockroom.workers.dev"
+	},
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "learn-mcp-step-04-auth",
+			"database_id": "3aee18f1-f004-4972-b460-6545090b6054"
+		}
+	],
+	"kv_namespaces": [
+		{
+			"binding": "SETTINGS_KV",
+			"id": "cdc6b05394fd48babc84a6ecfaee66f1"
+		}
+	],
+	"hyperdrive": [
+		{
+			"binding": "HYPERDRIVE",
+			"id": "b5ac29819686464aac09d69f96fa6dfd"
+		},
+		{
+			"binding": "ENTERPRISE_HYPERDRIVE",
+			"id": "180daee44ec1429382391aa8eef22c4d"
+		}
+	]
+}
