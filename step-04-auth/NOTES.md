@@ -50,6 +50,10 @@ notes list. The list also contained two historical notes from earlier step
 testing. This single-account flow does not by itself prove cross-user
 isolation.
 
+On 2026-12-03, Claude created note `9c585609-3701-4cd8-a1c0-7afe837f681e`
+with the exact text `Step 04 Claude test 2026-12-03`, then retrieved it by ID
+and confirmed the text. The interaction is shown in `claude.png`.
+
 ## Local validation
 
 - `npm.cmd run typecheck`: passed.
@@ -60,9 +64,6 @@ isolation.
 
 ## Remaining submission work
 
-- Save the Claude note-tool conversation as `claude.png`. The current
-  `claude_mcp.png` only shows connector settings; keep it as a supplementary
-  screenshot. `chatgpt.png` shows the ChatGPT note creation test.
 - Record the Step 04 project defence and add its link here.
 - Review the step files in GitHub Desktop, commit, create `step-04-done`,
   push to your fork, then submit the form once.

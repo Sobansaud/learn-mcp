@@ -413,7 +413,6 @@ const protectedMcp = requireMcpAuth(
   },
   {
     resource: mcpResource,
-    issuer: publicBaseUrl,
   },
 );
 
