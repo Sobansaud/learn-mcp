@@ -1,0 +1,115 @@
+name: Step 18 Test, Stage & Production CD
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "step-18-deploy-and-test/**"
+      - ".github/workflows/step-18-cd.yml"
+  pull_request:
+    paths:
+      - "step-18-deploy-and-test/**"
+      - ".github/workflows/step-18-cd.yml"
+  workflow_dispatch:
+
+jobs:
+  test-step-18:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: step-18-deploy-and-test
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: step-18-deploy-and-test/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build widgets & TypeScript check
+        run: npm run typecheck
+
+      - name: Run unit, security & cross-tenant isolation tests
+        run: npm test
+
+      - name: Run Cloudflare Workers runtime Vitest suite
+        run: npm run test:workers
+
+      - name: Validate 30-prompt eval benchmark manifest
+        run: npm run evals -- --validate-only
+
+  deploy-staging:
+    needs: test-step-18
+    if: github.event_name != 'pull_request' && vars.ENABLE_CLOUDFLARE_CD == 'true'
+    runs-on: ubuntu-latest
+    environment: staging
+    defaults:
+      run:
+        working-directory: step-18-deploy-and-test
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: step-18-deploy-and-test/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Deploy Worker to Staging
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: step-18-deploy-and-test
+          command: deploy --env staging
+
+      - name: Run Automated Eval Gate against Staging
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          EVAL_MCP_URL: https://learn-mcp-step-18-staging.soban-stockroom.workers.dev/mcp
+          EVAL_AUTH_TOKEN: ${{ secrets.STAGING_MCP_TOKEN }}
+        run: npm run evals
+
+  deploy-production:
+    needs: deploy-staging
+    if: github.event_name != 'pull_request' && vars.ENABLE_CLOUDFLARE_CD == 'true'
+    runs-on: ubuntu-latest
+    environment: production
+    defaults:
+      run:
+        working-directory: step-18-deploy-and-test
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: step-18-deploy-and-test/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Deploy Worker to Production
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: step-18-deploy-and-test
+          command: deploy --env production
