@@ -441,7 +441,7 @@ test("wrangler.jsonc binds order-imports producer and consumer with DLQ and src/
   );
 
   assert.match(wranglerSrc, /"binding":\s*"ORDER_IMPORTS_QUEUE"/);
-  assert.match(wranglerSrc, /"queue":\s*"order-imports"/);
-  assert.match(wranglerSrc, /"dead_letter_queue":\s*"order-imports-dlq"/);
+  assert.match(wranglerSrc, /"queue":\s*"order-imports(-step-13)?"/);
+  assert.match(wranglerSrc, /"dead_letter_queue":\s*"order-imports(-step-13)?-dlq"/);
   assert.match(indexSrc, /async queue\(batch,\s*workerEnv\)/);
 });

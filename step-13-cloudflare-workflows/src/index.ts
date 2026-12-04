@@ -69,11 +69,18 @@ import {
   type OrderImportsQueueLike,
 } from "./imports";
 import {
+  approveSalesReport,
+  getSalesReportStatus,
+  startSalesReport,
+  type SalesReportWorkflowBindingLike,
+} from "./reports";
+import {
   createDurableObjectUserStateClient,
   enforceWriteRateLimit,
   type UserStateClient,
 } from "./user-state";
 export { UserState } from "./user-state-do";
+export { GenerateSalesReportWorkflow } from "./sales-report-workflow";
 import {
   createTenantEnvelope,
   resolveTenantContext,
@@ -137,6 +144,7 @@ export interface ServerDependencies {
   sharedSkillMarkdown?: string;
   userStateForTenant?: (tenant: TenantContext) => UserStateClient;
   orderImportsQueue?: OrderImportsQueueLike;
+  salesReportWorkflow?: SalesReportWorkflowBindingLike;
 }
 
 export function createSalesMcpServer(
@@ -146,7 +154,7 @@ export function createSalesMcpServer(
   const tenant = tenantFromContext(ctx);
   const envelope = createTenantEnvelope(tenant);
   const server = new McpServer({
-    name: "stockroom-step-12",
+    name: "stockroom-step-13",
     version: "1.0.0",
   });
 
@@ -210,6 +218,8 @@ export function createSalesMcpServer(
     createDurableObjectUserStateClient(env.USER_STATE, tenant);
   const orderImportsQueue: OrderImportsQueueLike =
     deps.orderImportsQueue ?? env.ORDER_IMPORTS_QUEUE;
+  const salesReportWorkflow: SalesReportWorkflowBindingLike =
+    deps.salesReportWorkflow ?? env.SALES_REPORT_WORKFLOW;
   const embedder: Embedder =
     deps.embedder ??
     createEmbedder({
@@ -1566,6 +1576,205 @@ export function createSalesMcpServer(
         };
       } catch (error) {
         return sanitizeToolFailure("read import status", envelope.requestId, error);
+      }
+    },
+  );
+
+  server.registerTool(
+    "start_sales_report",
+    {
+      title: "Start durable annual sales report",
+      description:
+        "Launch the durable GenerateSalesReportWorkflow for the signed-in user's company and target year, returning the Workflow runId immediately. The Workflow reads Neon orders in pages, computes summaries, and pauses for an admin's approve_report call before publishing.",
+      inputSchema: z.object({
+        year: z
+          .number()
+          .int()
+          .min(2000)
+          .max(2100)
+          .default(2026)
+          .describe("Calendar year (YYYY) for the annual sales report."),
+      }),
+      outputSchema: z.object({
+        runId: z.string(),
+        reportId: z.string(),
+        year: z.number().int(),
+        status: z.literal("queued"),
+      }),
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: false,
+      },
+    },
+    async ({ year }) => {
+      try {
+        await enforceWriteRateLimit(userState);
+        const started = await startSalesReport({
+          forTenant,
+          workflow: salesReportWorkflow,
+          tenant,
+          requestId: envelope.requestId,
+          year,
+        });
+        return {
+          content: [
+            {
+              type: "text",
+              text: `Started durable sales report workflow ${started.runId} for year ${started.year} (status=${started.status}). Check progress with get_report_status.`,
+            },
+          ],
+          structuredContent: started,
+        };
+      } catch (error) {
+        return sanitizeToolFailure("start sales report", envelope.requestId, error);
+      }
+    },
+  );
+
+  server.registerTool(
+    "get_report_status",
+    {
+      title: "Get sales report workflow status",
+      description:
+        "Inspect the current durable step, approval state, and computed summary (totals plus monthly, product, and customer breakdowns) for a sales report run in the active company.",
+      inputSchema: z.object({
+        runId: z.string().trim().min(1).max(100),
+      }),
+      outputSchema: z.object({
+        runId: z.string(),
+        year: z.number().int(),
+        status: z.string(),
+        currentStep: z.string(),
+        workflowState: z.string().optional(),
+        ordersScanned: z.number().int(),
+        totalUnits: z.number().int(),
+        totalRevenue: z.number(),
+        finished: z.boolean(),
+        awaitingApproval: z.boolean(),
+        summary: z
+          .object({
+            year: z.number().int(),
+            totals: z.object({
+              totalOrders: z.number().int(),
+              completedOrders: z.number().int(),
+              totalUnits: z.number().int(),
+              totalRevenue: z.number(),
+            }),
+            byMonth: z.array(
+              z.object({
+                key: z.string(),
+                label: z.string(),
+                orderCount: z.number().int(),
+                unitsSold: z.number().int(),
+                revenue: z.number(),
+              }),
+            ),
+            byProduct: z.array(
+              z.object({
+                productId: z.string(),
+                sku: z.string(),
+                productName: z.string(),
+                unitsSold: z.number().int(),
+                revenue: z.number(),
+              }),
+            ),
+            byCustomer: z.array(
+              z.object({
+                customerId: z.string(),
+                customerName: z.string(),
+                orderCount: z.number().int(),
+                revenue: z.number(),
+              }),
+            ),
+          })
+          .optional(),
+        approvedBy: z.string().optional(),
+        approvedAt: z.string().optional(),
+        publishedAt: z.string().optional(),
+        refusedReason: z.string().optional(),
+        error: z.string().optional(),
+        createdAt: z.string(),
+        updatedAt: z.string(),
+      }),
+      annotations: {
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+      },
+    },
+    async ({ runId }) => {
+      try {
+        const result = await getSalesReportStatus({
+          forTenant,
+          workflow: salesReportWorkflow,
+          tenant,
+          runId,
+        });
+        const extraLines: string[] = [];
+        if (result.refusedReason) extraLines.push(`Refused: ${result.refusedReason}`);
+        if (result.error) extraLines.push(`Error: ${result.error}`);
+        if (result.awaitingApproval) {
+          extraLines.push("Waiting for a company admin to call approve_report.");
+        }
+        return {
+          content: [
+            {
+              type: "text",
+              text: `Report ${result.runId} (${result.year}): status=${result.status}, step=${result.currentStep}, ordersScanned=${result.ordersScanned}, totalRevenue=$${result.totalRevenue.toFixed(2)}, finished=${result.finished}.${extraLines.length ? ` ${extraLines.join(" ")}` : ""}`,
+            },
+          ],
+          structuredContent: result,
+        };
+      } catch (error) {
+        return sanitizeToolFailure("read sales report status", envelope.requestId, error);
+      }
+    },
+  );
+
+  server.registerTool(
+    "approve_report",
+    {
+      title: "Approve and publish a sales report",
+      description:
+        "Admin-only tool that sends the approval event to a waiting GenerateSalesReportWorkflow run so its final durable step re-checks authority and publishes the report.",
+      inputSchema: z.object({
+        runId: z.string().trim().min(1).max(100),
+        note: z.string().trim().max(500).optional(),
+      }),
+      outputSchema: z.object({
+        runId: z.string(),
+        approvedBy: z.string(),
+        approvedAt: z.string(),
+        eventSent: z.boolean(),
+      }),
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: false,
+      },
+    },
+    async ({ runId, note }) => {
+      try {
+        await enforceWriteRateLimit(userState);
+        const approved = await approveSalesReport({
+          forTenant,
+          workflow: salesReportWorkflow,
+          tenant,
+          runId,
+          note,
+        });
+        return {
+          content: [
+            {
+              type: "text",
+              text: `Sent manager approval event for report ${approved.runId} (approvedBy=${approved.approvedBy}). Check get_report_status to confirm publication.`,
+            },
+          ],
+          structuredContent: approved,
+        };
+      } catch (error) {
+        return sanitizeToolFailure("approve sales report", envelope.requestId, error);
       }
     },
   );

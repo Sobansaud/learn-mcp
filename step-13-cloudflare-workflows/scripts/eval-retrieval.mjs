@@ -30,7 +30,7 @@ async function createEvalEmbedder(useTestOnly) {
   const migrationSecret = await loadEnvVar("MIGRATION_SECRET");
   const workerEmbedUrl =
     (await loadEnvVar("EMBED_WORKER_URL")) ||
-    "https://learn-mcp-step-12.soban-stockroom.workers.dev/ai/embed";
+    "https://learn-mcp-step-13.soban-stockroom.workers.dev/ai/embed";
 
   if (!useTestOnly && accountId && apiToken) {
     return {

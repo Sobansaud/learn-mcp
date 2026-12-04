@@ -1,11 +1,11 @@
 {
 	"$schema": "node_modules/wrangler/config-schema.json",
-	"name": "learn-mcp-step-12",
+	"name": "learn-mcp-step-13",
 	"main": "src/index.ts",
 	"compatibility_date": "2026-12-04",
 	"workers_dev": true,
 	"vars": {
-		"BETTER_AUTH_URL": "https://learn-mcp-step-12.soban-stockroom.workers.dev"
+		"BETTER_AUTH_URL": "https://learn-mcp-step-13.soban-stockroom.workers.dev"
 	},
 	"ai": {
 		"binding": "AI"
@@ -43,17 +43,24 @@
 		"producers": [
 			{
 				"binding": "ORDER_IMPORTS_QUEUE",
-				"queue": "order-imports"
+				"queue": "order-imports-step-13"
 			}
 		],
 		"consumers": [
 			{
-				"queue": "order-imports",
+				"queue": "order-imports-step-13",
 				"max_batch_size": 10,
 				"max_batch_timeout": 5,
 				"max_retries": 3,
-				"dead_letter_queue": "order-imports-dlq"
+				"dead_letter_queue": "order-imports-step-13-dlq"
 			}
 		]
-	}
+	},
+	"workflows": [
+		{
+			"name": "generate-sales-report",
+			"binding": "SALES_REPORT_WORKFLOW",
+			"class_name": "GenerateSalesReportWorkflow"
+		}
+	]
 }

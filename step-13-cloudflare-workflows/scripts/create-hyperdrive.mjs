@@ -7,8 +7,8 @@ const envKey = isEnterprise
   ? "ENTERPRISE_CONNECTOR_DATABASE_URL"
   : "CONNECTOR_DATABASE_URL";
 const configName = isEnterprise
-  ? "learn-mcp-step-12-enterprise-db"
-  : "learn-mcp-step-12-shared-db";
+  ? "learn-mcp-step-13-enterprise-db"
+  : "learn-mcp-step-13-shared-db";
 const bindingName = isEnterprise ? "ENTERPRISE_HYPERDRIVE" : "HYPERDRIVE";
 
 const connectorUrl = await loadDatabaseUrl(envKey);

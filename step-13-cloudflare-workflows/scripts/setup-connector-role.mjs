@@ -91,7 +91,8 @@ try {
       public.policy_passages,
       public.company_playbooks,
       public.imports,
-      public.import_row_results
+      public.import_row_results,
+      public.sales_reports
     TO ${ROLE_NAME};
     GRANT SELECT ON staging.flat_sales TO ${ROLE_NAME};
     REVOKE TRUNCATE ON ALL TABLES IN SCHEMA public, staging FROM ${ROLE_NAME};

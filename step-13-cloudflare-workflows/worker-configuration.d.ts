@@ -6,6 +6,13 @@ interface __BaseEnv_Env {
 	SETTINGS_KV: KVNamespace;
 	USER_STATE: DurableObjectNamespace;
 	ORDER_IMPORTS_QUEUE: Queue<unknown>;
+	SALES_REPORT_WORKFLOW: Workflow<{
+		envelope: { orgId: string; userId: string; requestId: string };
+		reportId: string;
+		reportYear: number;
+		pauseDuration?: string;
+		approvalTimeout?: string;
+	}>;
 	AI: Ai;
 	HYPERDRIVE?: Hyperdrive;
 	ENTERPRISE_HYPERDRIVE?: Hyperdrive;
