@@ -5,6 +5,7 @@ interface __BaseEnv_Env {
 	DB: D1Database;
 	SETTINGS_KV: KVNamespace;
 	USER_STATE: DurableObjectNamespace;
+	ORDER_IMPORTS_QUEUE: Queue<unknown>;
 	AI: Ai;
 	HYPERDRIVE?: Hyperdrive;
 	ENTERPRISE_HYPERDRIVE?: Hyperdrive;

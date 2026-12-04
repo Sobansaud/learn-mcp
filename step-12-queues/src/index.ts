@@ -63,6 +63,12 @@ import {
   resolveProductForDraft,
 } from "./sales-queries";
 import {
+  getImportStatus,
+  processOrderImportBatch,
+  startBulkOrderImport,
+  type OrderImportsQueueLike,
+} from "./imports";
+import {
   createDurableObjectUserStateClient,
   enforceWriteRateLimit,
   type UserStateClient,
@@ -130,6 +136,7 @@ export interface ServerDependencies {
   embedder?: Embedder;
   sharedSkillMarkdown?: string;
   userStateForTenant?: (tenant: TenantContext) => UserStateClient;
+  orderImportsQueue?: OrderImportsQueueLike;
 }
 
 export function createSalesMcpServer(
@@ -139,7 +146,7 @@ export function createSalesMcpServer(
   const tenant = tenantFromContext(ctx);
   const envelope = createTenantEnvelope(tenant);
   const server = new McpServer({
-    name: "stockroom-step-11",
+    name: "stockroom-step-12",
     version: "1.0.0",
   });
 
@@ -201,6 +208,8 @@ export function createSalesMcpServer(
   const userState: UserStateClient =
     deps.userStateForTenant?.(tenant) ??
     createDurableObjectUserStateClient(env.USER_STATE, tenant);
+  const orderImportsQueue: OrderImportsQueueLike =
+    deps.orderImportsQueue ?? env.ORDER_IMPORTS_QUEUE;
   const embedder: Embedder =
     deps.embedder ??
     createEmbedder({
@@ -1449,6 +1458,118 @@ export function createSalesMcpServer(
     },
   );
 
+  server.registerTool(
+    "bulk_import_orders",
+    {
+      title: "Bulk import orders from CSV",
+      description:
+        "Validate CSV order rows (header: customer_id,order_date,product_id,quantity), record an import job in Neon, enqueue batches of 50 to order-imports, and return the importId immediately.",
+      inputSchema: z.object({
+        csv: z
+          .string()
+          .trim()
+          .min(10)
+          .max(100_000)
+          .describe("CSV text with header customer_id,order_date,product_id,quantity and up to 500 rows."),
+      }),
+      outputSchema: z.object({
+        importId: z.string(),
+        status: z.literal("queued"),
+        totalRows: z.number().int(),
+        batchCount: z.number().int(),
+      }),
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: false,
+      },
+    },
+    async ({ csv }) => {
+      try {
+        await enforceWriteRateLimit(userState);
+        const queued = await startBulkOrderImport({
+          forTenant,
+          queue: orderImportsQueue,
+          tenant,
+          requestId: envelope.requestId,
+          csv,
+        });
+        return {
+          content: [
+            {
+              type: "text",
+              text: `Queued import ${queued.importId} (${queued.totalRows} row(s) across ${queued.batchCount} batch(es)). Check progress with get_import_status.`,
+            },
+          ],
+          structuredContent: queued,
+        };
+      } catch (error) {
+        return sanitizeToolFailure("bulk import orders", envelope.requestId, error);
+      }
+    },
+  );
+
+  server.registerTool(
+    "get_import_status",
+    {
+      title: "Get bulk import status",
+      description:
+        "Read progress, completed row count, failed row reasons, or refusal reason for a bulk order import started by the signed-in user in this company.",
+      inputSchema: z.object({
+        importId: z.string().trim().min(1).max(64),
+      }),
+      outputSchema: z.object({
+        importId: z.string(),
+        status: z.string(),
+        totalRows: z.number().int(),
+        rowsDone: z.number().int(),
+        rowsFailed: z.number().int(),
+        finished: z.boolean(),
+        refusedReason: z.string().optional(),
+        failedRows: z.array(
+          z.object({
+            rowNumber: z.number().int(),
+            reason: z.string(),
+          }),
+        ),
+        hasMoreFailures: z.boolean(),
+        createdAt: z.string(),
+        updatedAt: z.string(),
+        completedAt: z.string().optional(),
+      }),
+      annotations: {
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+      },
+    },
+    async ({ importId }) => {
+      try {
+        const status = await getImportStatus(forTenant, tenant, importId);
+        const failLines = status.failedRows.length
+          ? `\nFailed rows:\n${status.failedRows
+              .map((f) => `- Row ${f.rowNumber}: ${f.reason}`)
+              .join("\n")}${status.hasMoreFailures ? "\n- ...additional failed rows truncated" : ""}`
+          : "";
+        const refusedLine = status.refusedReason
+          ? `\nRefused reason: ${status.refusedReason}`
+          : "";
+
+        return {
+          content: [
+            {
+              type: "text",
+              text: `Import ${status.importId}: status=${status.status}, done=${status.rowsDone}/${status.totalRows}, failed=${status.rowsFailed}, finished=${status.finished}.${refusedLine}${failLines}`,
+            },
+          ],
+          structuredContent: status,
+        };
+      } catch (error) {
+        return sanitizeToolFailure("read import status", envelope.requestId, error);
+      }
+    },
+  );
+
   return server;
 }
 
@@ -1623,5 +1744,13 @@ export default {
     }
 
     return new Response("Not found", { status: 404 });
+  },
+
+  async queue(batch, workerEnv) {
+    await processOrderImportBatch({
+      batch,
+      d1: workerEnv.DB,
+      tenantRouter: createTenantRouter(workerEnv),
+    });
   },
 } satisfies ExportedHandler<Env>;

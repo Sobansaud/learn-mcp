@@ -11,10 +11,19 @@ const wranglerJs = fileURLToPath(
   new URL("../node_modules/wrangler/bin/wrangler.js", import.meta.url),
 );
 
-const payload = JSON.stringify({
+const payloadObj = {
   BETTER_AUTH_SECRET: vars.BETTER_AUTH_SECRET,
   MIGRATION_SECRET: vars.MIGRATION_SECRET,
-});
+};
+if (vars.CONNECTOR_DATABASE_URL) {
+  payloadObj.CONNECTOR_DATABASE_URL = vars.CONNECTOR_DATABASE_URL;
+}
+if (vars.ENTERPRISE_CONNECTOR_DATABASE_URL) {
+  payloadObj.ENTERPRISE_CONNECTOR_DATABASE_URL =
+    vars.ENTERPRISE_CONNECTOR_DATABASE_URL;
+}
+
+const payload = JSON.stringify(payloadObj);
 
 const result = spawnSync(process.execPath, [wranglerJs, "secret", "bulk", "-"], {
   input: payload,

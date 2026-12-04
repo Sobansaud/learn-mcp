@@ -27,10 +27,10 @@ if (
   workerUrl.protocol !== "https:" ||
   workerUrl.username ||
   workerUrl.password ||
-  workerUrl.hostname !== "learn-mcp-step-11.soban-stockroom.workers.dev"
+  workerUrl.hostname !== "learn-mcp-step-12.soban-stockroom.workers.dev"
 ) {
   throw new Error(
-    "BETTER_AUTH_URL must be the configured HTTPS URL for learn-mcp-step-11.",
+    "BETTER_AUTH_URL must be the configured HTTPS URL for learn-mcp-step-12.",
   );
 }
 

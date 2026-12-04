@@ -40,7 +40,7 @@ export async function createCliEmbedder() {
   const migrationSecret = await loadEnvVar("MIGRATION_SECRET");
   const workerEmbedUrl =
     (await loadEnvVar("EMBED_WORKER_URL")) ||
-    "https://learn-mcp-step-11.soban-stockroom.workers.dev/ai/embed";
+    "https://learn-mcp-step-12.soban-stockroom.workers.dev/ai/embed";
 
   if (!forceTest && accountId && apiToken) {
     console.log(`Embedding with Cloudflare Workers AI ${EMBEDDING_MODEL} (REST API)...`);
