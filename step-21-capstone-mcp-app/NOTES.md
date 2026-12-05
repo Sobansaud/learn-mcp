@@ -50,6 +50,8 @@ The bootcamp checklist asks for `claude.png` and `chatgpt.png`; those exact file
 
 ## Client validation and pricing
 
-`CLIENT.md` still labels its client profile, discovery notes, and acceptance tests as assumptions or drafts. No real client interview, client-approved acceptance results, or project-defence video link is recorded here; add those only after they exist.
+Project-defence video: [Watch the Step 21 defence](https://drive.google.com/file/d/12VjUk42kIOLekdk-RVqmsCQHABxBk5Hg/view?usp=sharing).
+
+`CLIENT.md` still labels its client profile, discovery notes, and acceptance tests as assumptions or drafts. No real client interview or client-approved acceptance results are recorded here.
 
 Draft price: **$199/month**. The preliminary infrastructure estimate is **$3–$5 per workspace/month**, excluding support time; validate both figures with a real client before presenting them as agreed pricing.
